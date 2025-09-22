@@ -15,6 +15,7 @@ import { GoogleOauth, Register, Login } from "../validation/auth.schema";
 export interface ILoginResponse {
   token: string;
   user: {
+    _id?: unknown;
     email: string;
     fullName: string;
   };
@@ -69,6 +70,7 @@ export const loginOrRegisterWitGoogle = async ({code}: GoogleOauth) => {
   return {
     token,
     user: {
+      _id: user._id,
       email: user.email,
       fullName: user.fullName,
     },
@@ -128,6 +130,7 @@ export const login = async ({
   return {
     token,
     user: {
+      _id: user._id,
       email: user.email,
       fullName: user.fullName,
     },
@@ -144,6 +147,7 @@ export const getCurrent = async (
   return {
     token,
     user: {
+      _id: user._id,
       email: user.email,
       fullName: user.fullName,
     },
