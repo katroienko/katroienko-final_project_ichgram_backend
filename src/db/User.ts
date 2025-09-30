@@ -15,6 +15,10 @@ interface User {
   token?: string;
   verificationCode?: string;
   verify: boolean;
+  profile?: {
+    website?: string;
+    about?: string;
+  };
 }
 
 export type UserDocument = User & Document;
@@ -58,6 +62,16 @@ const userSchema = new Schema<UserDocument>({
     type: Boolean,
     default: false,
     required: true,
+  },
+  profile: {
+    website: {
+      type: String,
+      default: "",
+    },
+    about: {
+      type: String,
+      default: "",
+    },
   }
 }, {versionKey: false, timestamps: true});
 

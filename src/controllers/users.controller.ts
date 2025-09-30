@@ -10,6 +10,10 @@ import HttpExeption from "../utils/HttpExeption";
 
 import { UserDocument } from '../db/User';
 
+interface AuthenticatedRequest extends Request {
+  user?: UserDocument;
+}
+
 export const addAdminController = async (req: Request, res: Response): Promise<void> => {
   await validateBody(adminAddSchema, req.body);
   const result: UserDocument = await usersService.addAdmin(req.body);
@@ -42,3 +46,39 @@ export const searchUsersController = async (req: Request, res: Response): Promis
 
   res.json(users);
 }
+
+export const getProfileController = async (req: Request, res: Response): Promise<void> => {
+  const userId = (req as any).user?._id;
+  if (!userId) throw HttpExeption(401, "Unauthorized");
+
+  const user: UserDocument | null = await usersService.getUserProfile(userId.toString());
+  if (!user) throw HttpExeption(404, "User not found");
+
+  res.json({
+    username: user.username,
+    profile: user.profile || { website: "", about: "" },
+  });
+};
+
+export const updateProfileController = async (req: Request, res: Response): Promise<void> => {
+  const userId = (req as any).user?._id;
+  if (!userId) throw HttpExeption(401, "Unauthorized");
+
+  const { username, website, about } = req.body;
+
+  const updatedUser: UserDocument | null = await usersService.updateUserProfile(userId.toString(), {
+    username,
+    profile: { website, about },
+  });
+
+  if (!updatedUser) throw HttpExeption(404, "User not found");
+
+  res.json({
+    message: "Profile updated successfully",
+    profile: {
+      username: updatedUser.username,
+      website: updatedUser.profile?.website || "",
+      about: updatedUser.profile?.about || "",
+    },
+  });
+};

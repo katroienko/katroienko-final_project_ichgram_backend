@@ -43,3 +43,18 @@ export const searchUsersByUsername = async (query: string): Promise<UserDocument
     username: { $regex: query, $options: "i" }
   }).select("username fullName email _id").limit(10);
 };
+
+export const getUserProfile = async (userId: string): Promise<UserDocument | null> => {
+  return User.findById(userId).select("username profile");
+};
+
+export const updateUserProfile = async (
+  userId: string,
+  updateData: { username?: string; profile?: { website?: string; about?: string } }
+): Promise<UserDocument | null> => {
+  return User.findByIdAndUpdate(
+    userId,
+    updateData,
+    { new: true, runValidators: true }
+  ).select("username profile");
+};
