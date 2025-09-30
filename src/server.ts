@@ -35,7 +35,7 @@ const startServer = (): void => {
     app.use("/api/payment", stripeRouter)
 
 
-    // для підключення оплати страпи
+    // для підключення оплати страп
   //   app.post("/api/payment/payment-session", async (req, res) => {
   // const { name, price } = req.body;
 
