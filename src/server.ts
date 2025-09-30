@@ -12,6 +12,7 @@ import categoriesRouter from "./routers/categories.router";
 import productsRouter from "./routers/products.router";
 import orderRouter from "./routers/orders.router";
 import postsRouter from "./routers/posts.router";
+import stripeRouter from "./routers/stripe.router"
 
 const { STRIPE_SECRET_KEY, STRIPE_FRONTEND_URL, STRIPE_WEBHOOK_SECRET } = process.env;
 // @ts-ignore
@@ -31,34 +32,34 @@ const startServer = (): void => {
     app.use("/api/products", productsRouter);
     app.use("/api/orders", orderRouter);
     app.use("/api/posts", postsRouter);
-
+    app.use("/api/payment", stripeRouter)
 
 
     // для підключення оплати страпи
-    app.post("/api/payment/payment-session", async (req, res) => {
-  const { name, price } = req.body;
+  //   app.post("/api/payment/payment-session", async (req, res) => {
+  // const { name, price } = req.body;
 
-  const session = await stripe.checkout.sessions.create({
+  // const session = await stripe.checkout.sessions.create({
     // адреса фронтенда
-    success_url: `${STRIPE_FRONTEND_URL}/success-payment`,
-    cancel_url: `${STRIPE_FRONTEND_URL}/cancel-payment`,
-    line_items: [
-      {
-        price_data: {
-          currency: "eur",
-          product_data: {
-            name,
-          },
-          unit_amount: price * 100
-        },
-        quantity: 1,
-      },
-    ],
-    mode: "payment",
-  });
+//     success_url: `${STRIPE_FRONTEND_URL}/success-payment`,
+//     cancel_url: `${STRIPE_FRONTEND_URL}/cancel-payment`,
+//     line_items: [
+//       {
+//         price_data: {
+//           currency: "eur",
+//           product_data: {
+//             name,
+//           },
+//           unit_amount: price * 100
+//         },
+//         quantity: 1,
+//       },
+//     ],
+//     mode: "payment",
+//   });
 
-  res.json(session);
-});
+//   res.json(session);
+// });
 // страйп когда оплата пришла успешна на етот адрес пришлите мне информацыю что оплата прошла успешно. ето чтоби бек енд знал что оплата прошла
 // будет приходить ответ от страйпа. из запроса который пришол берете подпись и проверить валидно ли 
     app.post("/api/payment/payment-webhook", async(req, res)=> {
