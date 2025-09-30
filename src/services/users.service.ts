@@ -50,7 +50,7 @@ export const getUserProfile = async (userId: string): Promise<UserDocument | nul
 
 export const updateUserProfile = async (
   userId: string,
-  updateData: { username?: string; profile?: { website?: string; about?: string } }
+  updateData: { username?: string; profile?: { website?: string; about?: string; photo?: string } }
 ): Promise<UserDocument | null> => {
   return User.findByIdAndUpdate(
     userId,

@@ -1,8 +1,9 @@
 import { Router } from "express";
 
-import { addAdminController, changeAdminPasswordController, searchUsersController, getProfileController, updateProfileController } from "../controllers/users.controller";
+import { addAdminController, changeAdminPasswordController, searchUsersController, getProfileController, updateProfileController, uploadProfilePhotoController } from "../controllers/users.controller";
 
 import { authenticate, isSuperadmin } from "../middlewares/authorization";
+import upload from "../middlewares/upload";
 
 const usersRouter: Router = Router();
 
@@ -16,5 +17,6 @@ usersRouter.put("/admins/:id/password", authenticate, isSuperadmin, changeAdminP
 // Profile routes
 usersRouter.get("/profile", authenticate, getProfileController);
 usersRouter.put("/profile", authenticate, updateProfileController);
+usersRouter.post("/profile/photo", authenticate, upload.single("photo"), uploadProfilePhotoController);
 
 export default usersRouter;

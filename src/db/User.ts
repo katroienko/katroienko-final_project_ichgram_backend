@@ -18,6 +18,7 @@ interface User {
   profile?: {
     website?: string;
     about?: string;
+    photo?: string;
   };
 }
 
@@ -69,6 +70,10 @@ const userSchema = new Schema<UserDocument>({
       default: "",
     },
     about: {
+      type: String,
+      default: "",
+    },
+    photo: {
       type: String,
       default: "",
     },

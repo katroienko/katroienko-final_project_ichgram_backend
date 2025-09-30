@@ -7,6 +7,8 @@ import validateBody from "../utils/validateBody";
 import { adminAddSchema, adminChangePasswordSchema } from "../validation/users.schema";
 
 import HttpExeption from "../utils/HttpExeption";
+import cloudinary from "../utils/cloudinary";
+import * as fs from "fs";
 
 import { UserDocument } from '../db/User';
 
@@ -56,7 +58,7 @@ export const getProfileController = async (req: Request, res: Response): Promise
 
   res.json({
     username: user.username,
-    profile: user.profile || { website: "", about: "" },
+    profile: user.profile || { website: "", about: "", photo: "" },
   });
 };
 
@@ -64,11 +66,11 @@ export const updateProfileController = async (req: Request, res: Response): Prom
   const userId = (req as any).user?._id;
   if (!userId) throw HttpExeption(401, "Unauthorized");
 
-  const { username, website, about } = req.body;
+  const { username, website, about, photo } = req.body;
 
   const updatedUser: UserDocument | null = await usersService.updateUserProfile(userId.toString(), {
     username,
-    profile: { website, about },
+    profile: { website, about, photo },
   });
 
   if (!updatedUser) throw HttpExeption(404, "User not found");
@@ -79,6 +81,48 @@ export const updateProfileController = async (req: Request, res: Response): Prom
       username: updatedUser.username,
       website: updatedUser.profile?.website || "",
       about: updatedUser.profile?.about || "",
+      photo: updatedUser.profile?.photo || "",
     },
   });
+};
+
+export const uploadProfilePhotoController = async (req: Request, res: Response): Promise<void> => {
+  const userId = (req as any).user?._id;
+  if (!userId) throw HttpExeption(401, "Unauthorized");
+
+  const file = req.file;
+  if (!file) throw HttpExeption(400, "No file uploaded");
+
+  try {
+    // Upload to Cloudinary
+    const cloudinaryResponse = await cloudinary.uploader.upload(file.path, {
+      folder: "profile-photos",
+      public_id: `user_${userId}`,
+      overwrite: true,
+      transformation: [
+        { width: 200, height: 200, crop: "fill" }
+      ]
+    });
+
+    // Delete local file
+    fs.unlinkSync(file.path);
+
+    // Update user profile with photo URL
+    const updatedUser = await usersService.updateUserProfile(userId.toString(), {
+      profile: { photo: cloudinaryResponse.secure_url }
+    });
+
+    if (!updatedUser) throw HttpExeption(404, "User not found");
+
+    res.json({
+      message: "Photo uploaded successfully",
+      photoUrl: cloudinaryResponse.secure_url
+    });
+  } catch (error) {
+    // Clean up local file if upload fails
+    if (file.path && fs.existsSync(file.path)) {
+      fs.unlinkSync(file.path);
+    }
+    throw HttpExeption(500, "Failed to upload photo");
+  }
 };
