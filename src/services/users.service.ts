@@ -52,9 +52,27 @@ export const updateUserProfile = async (
   userId: string,
   updateData: { username?: string; profile?: { website?: string; about?: string; photo?: string } }
 ): Promise<UserDocument | null> => {
+  const update: any = {};
+
+  if (updateData.username !== undefined) {
+    update.username = updateData.username;
+  }
+
+  if (updateData.profile) {
+    if (updateData.profile.website !== undefined) {
+      update["profile.website"] = updateData.profile.website;
+    }
+    if (updateData.profile.about !== undefined) {
+      update["profile.about"] = updateData.profile.about;
+    }
+    if (updateData.profile.photo !== undefined) {
+      update["profile.photo"] = updateData.profile.photo;
+    }
+  }
+
   return User.findByIdAndUpdate(
     userId,
-    updateData,
+    { $set: update },
     { new: true, runValidators: true }
   ).select("username profile");
 };
