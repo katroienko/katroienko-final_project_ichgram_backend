@@ -45,6 +45,12 @@ export const searchUsersByUsername = async (query: string): Promise<UserDocument
   }).select("username fullName email _id").limit(10);
 };
 
+export const getAllUsers = async (): Promise<UserDocument[]> => {
+  return User.find()
+    .select("username fullName profile _id")
+    .limit(50);
+};
+
 export const getUserProfile = async (userId: string): Promise<UserDocument | null> => {
   return User.findById(userId).select("username profile");
 };

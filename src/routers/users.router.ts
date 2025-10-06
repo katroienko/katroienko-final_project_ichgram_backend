@@ -1,11 +1,13 @@
 import { Router } from "express";
 
-import { addAdminController, changeAdminPasswordController, searchUsersController, getProfileController, updateProfileController, uploadProfilePhotoController, followUserController, unfollowUserController } from "../controllers/users.controller";
+import { addAdminController, changeAdminPasswordController, searchUsersController, getAllUsersController, getProfileController, updateProfileController, uploadProfilePhotoController, followUserController, unfollowUserController } from "../controllers/users.controller";
 
 import { authenticate, isSuperadmin } from "../middlewares/authorization";
 import upload from "../middlewares/upload";
 
 const usersRouter: Router = Router();
+
+usersRouter.get("/", authenticate, getAllUsersController);
 
 // usersRouter.get("/search", authenticate, searchUsersController);
 usersRouter.get("/search",  searchUsersController);

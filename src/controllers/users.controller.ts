@@ -49,6 +49,11 @@ export const searchUsersController = async (req: Request, res: Response): Promis
   res.json(users);
 }
 
+export const getAllUsersController = async (req: Request, res: Response): Promise<void> => {
+  const users: UserDocument[] = await usersService.getAllUsers();
+  res.json(users);
+}
+
 export const getProfileController = async (req: Request, res: Response): Promise<void> => {
   const userId = (req as any).user?._id;
   if (!userId) throw HttpExeption(401, "Unauthorized");
