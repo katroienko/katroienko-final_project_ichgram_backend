@@ -9,6 +9,7 @@ import {
   AdminAddSchema,
   AdminChangePasswordSchema,
 } from "./../validation/users.schema";
+import { createNotification } from "./notifications.service";
 
 export const addAdmin = async (
   payload: AdminAddSchema
@@ -109,6 +110,18 @@ export const followUser = async (
   await User.findByIdAndUpdate(targetUserId, {
     $addToSet: { followers: currentUserId },
   });
+
+  // Create notification when user follows someone
+  try {
+    await createNotification({
+      type: 'follow',
+      sender: currentUserId,
+      recipient: targetUserId
+    });
+  } catch (error) {
+    // Don't fail the follow if notification creation fails
+    console.error('Failed to create follow notification:', error);
+  }
 
   return {
     currentUser: await User.findById(currentUserId).select("username following followers"),

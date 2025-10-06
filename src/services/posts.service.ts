@@ -4,6 +4,7 @@ import User, { UserDocument } from "../db/User";
 import HttpException from "../utils/HttpExeption";
 import cloudinary from "../utils/cloudinary";
 import { AuthenticatedRequest } from "../typescript/interfaces";
+import { createNotification } from "./notifications.service";
 
 export interface ICreatePostPayload {
   caption: string;
@@ -156,6 +157,21 @@ export const likePost = async (data: { postId: string, user: UserDocument }): Pr
       { $addToSet: { likes: String(user._id) } },
       { new: true }
     );
+
+    // Create notification when user likes a post (only if not own post)
+    if (post.author.toString() !== userIdString) {
+      try {
+        await createNotification({
+          type: 'like',
+          sender: String(user._id),
+          recipient: String(post.author),
+          post: postId
+        });
+      } catch (error) {
+        // Don't fail the like if notification creation fails
+        console.error('Failed to create like notification:', error);
+      }
+    }
   }
 
   const populatedPost = await Post.findById(postId)
@@ -190,6 +206,23 @@ export const addComment = async (data: { postId: string, payload: ICreateComment
     postId,
     { $push: { comments: newComment._id } }
   );
+
+  // Create notification when user comments on a post (only if not own post)
+  const userIdString = String(user._id);
+  if (post.author.toString() !== userIdString) {
+    try {
+      await createNotification({
+        type: 'comment',
+        sender: String(user._id),
+        recipient: String(post.author),
+        post: postId,
+        comment: String(newComment._id)
+      });
+    } catch (error) {
+      // Don't fail the comment if notification creation fails
+      console.error('Failed to create comment notification:', error);
+    }
+  }
 
   const populatedComment = await Comment.findById(newComment._id).populate("author", "fullName username profile");
   return populatedComment as CommentDocument;
