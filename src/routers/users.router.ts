@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { addAdminController, changeAdminPasswordController, searchUsersController, getProfileController, updateProfileController, uploadProfilePhotoController } from "../controllers/users.controller";
+import { addAdminController, changeAdminPasswordController, searchUsersController, getProfileController, updateProfileController, uploadProfilePhotoController, followUserController, unfollowUserController } from "../controllers/users.controller";
 
 import { authenticate, isSuperadmin } from "../middlewares/authorization";
 import upload from "../middlewares/upload";
@@ -18,5 +18,9 @@ usersRouter.put("/admins/:id/password", authenticate, isSuperadmin, changeAdminP
 usersRouter.get("/profile", authenticate, getProfileController);
 usersRouter.put("/profile", authenticate, updateProfileController);
 usersRouter.post("/profile/photo", authenticate, upload.single("photo"), uploadProfilePhotoController);
+
+// Follow/Unfollow routes
+usersRouter.post("/:userId/follow", authenticate, followUserController);
+usersRouter.delete("/:userId/follow", authenticate, unfollowUserController);
 
 export default usersRouter;

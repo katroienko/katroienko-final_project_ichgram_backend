@@ -18,6 +18,8 @@ export interface ILoginResponse {
     _id?: unknown;
     email: string;
     fullName: string;
+    following?: unknown[];
+    followers?: unknown[];
   };
 }
 
@@ -73,6 +75,8 @@ export const loginOrRegisterWitGoogle = async ({code}: GoogleOauth) => {
       _id: user._id,
       email: user.email,
       fullName: user.fullName,
+      following: user.following || [],
+      followers: user.followers || [],
     },
   };
 }
@@ -133,6 +137,8 @@ export const login = async ({
       _id: user._id,
       email: user.email,
       fullName: user.fullName,
+      following: user.following || [],
+      followers: user.followers || [],
     },
   };
 };
@@ -150,6 +156,8 @@ export const getCurrent = async (
       _id: user._id,
       email: user.email,
       fullName: user.fullName,
+      following: user.following || [],
+      followers: user.followers || [],
     },
   };
 };

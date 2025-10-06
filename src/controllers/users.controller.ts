@@ -126,3 +126,33 @@ export const uploadProfilePhotoController = async (req: Request, res: Response):
     throw HttpExeption(500, "Failed to upload photo");
   }
 };
+
+export const followUserController = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  const currentUserId = req.user?._id;
+  if (!currentUserId) throw HttpExeption(401, "Unauthorized");
+
+  const { userId } = req.params;
+  if (!userId) throw HttpExeption(400, "User ID is required");
+
+  const result = await usersService.followUser(currentUserId.toString(), userId);
+
+  res.json({
+    message: "Successfully followed user",
+    following: result.currentUser?.following || [],
+  });
+};
+
+export const unfollowUserController = async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  const currentUserId = req.user?._id;
+  if (!currentUserId) throw HttpExeption(401, "Unauthorized");
+
+  const { userId } = req.params;
+  if (!userId) throw HttpExeption(400, "User ID is required");
+
+  const result = await usersService.unfollowUser(currentUserId.toString(), userId);
+
+  res.json({
+    message: "Successfully unfollowed user",
+    following: result.currentUser?.following || [],
+  });
+};

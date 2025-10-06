@@ -1,4 +1,4 @@
-import {Schema, model, Document} from "mongoose";
+import {Schema, model, Document, Types} from "mongoose";
 
 import { handleSaveError, setUpdateSettings } from "./hooks";
 
@@ -20,6 +20,8 @@ interface User {
     about?: string;
     photo?: string;
   };
+  following?: Types.ObjectId[];
+  followers?: Types.ObjectId[];
 }
 
 export type UserDocument = User & Document;
@@ -77,7 +79,17 @@ const userSchema = new Schema<UserDocument>({
       type: String,
       default: "",
     },
-  }
+  },
+  following: [{
+    type: Schema.Types.ObjectId,
+    ref: "user",
+    default: [],
+  }],
+  followers: [{
+    type: Schema.Types.ObjectId,
+    ref: "user",
+    default: [],
+  }]
 }, {versionKey: false, timestamps: true});
 
 userSchema.post("save", handleSaveError);

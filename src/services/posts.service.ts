@@ -33,18 +33,18 @@ export const createPost = async (data: { payload: ICreatePostPayload, file: Expr
     comments: []
   });
 
-  const populatedPost = await Post.findById(newPost._id).populate("author", "fullName username");
+  const populatedPost = await Post.findById(newPost._id).populate("author", "fullName username profile");
   return populatedPost as PostDocument;
 };
 
 export const getAllPosts = async (): Promise<PostDocument[]> => {
   const posts = await Post.find()
-    .populate("author", "fullName username")
+    .populate("author", "fullName username profile")
     .populate({
       path: "comments",
       populate: {
         path: "author",
-        select: "fullName username"
+        select: "fullName username profile"
       }
     })
     .sort({ createdAt: -1 });
@@ -54,12 +54,12 @@ export const getAllPosts = async (): Promise<PostDocument[]> => {
 
 export const getUserPosts = async (userId: string): Promise<PostDocument[]> => {
   const posts = await Post.find({ author: userId })
-    .populate("author", "fullName username")
+    .populate("author", "fullName username profile")
     .populate({
       path: "comments",
       populate: {
         path: "author",
-        select: "fullName username"
+        select: "fullName username profile"
       }
     })
     .sort({ createdAt: -1 });
@@ -69,12 +69,12 @@ export const getUserPosts = async (userId: string): Promise<PostDocument[]> => {
 
 export const getPostById = async (postId: string): Promise<PostDocument> => {
   const post = await Post.findById(postId)
-    .populate("author", "fullName username")
+    .populate("author", "fullName username profile")
     .populate({
       path: "comments",
       populate: {
         path: "author",
-        select: "fullName username"
+        select: "fullName username profile"
       }
     });
 
@@ -102,12 +102,12 @@ export const updatePost = async (data: { postId: string, payload: ICreatePostPay
     postId,
     { caption: payload.caption },
     { new: true }
-  ).populate("author", "fullName username")
+  ).populate("author", "fullName username profile")
    .populate({
      path: "comments",
      populate: {
        path: "author",
-       select: "fullName username"
+       select: "fullName username profile"
      }
    });
 
@@ -159,12 +159,12 @@ export const likePost = async (data: { postId: string, user: UserDocument }): Pr
   }
 
   const populatedPost = await Post.findById(postId)
-    .populate("author", "fullName username")
+    .populate("author", "fullName username profile")
     .populate({
       path: "comments",
       populate: {
         path: "author",
-        select: "fullName username"
+        select: "fullName username profile"
       }
     });
 
@@ -191,7 +191,7 @@ export const addComment = async (data: { postId: string, payload: ICreateComment
     { $push: { comments: newComment._id } }
   );
 
-  const populatedComment = await Comment.findById(newComment._id).populate("author", "fullName username");
+  const populatedComment = await Comment.findById(newComment._id).populate("author", "fullName username profile");
   return populatedComment as CommentDocument;
 };
 

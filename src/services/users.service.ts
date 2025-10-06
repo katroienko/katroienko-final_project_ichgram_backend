@@ -76,3 +76,81 @@ export const updateUserProfile = async (
     { new: true, runValidators: true }
   ).select("username profile");
 };
+
+export const followUser = async (
+  currentUserId: string,
+  targetUserId: string
+): Promise<{ currentUser: UserDocument | null; targetUser: UserDocument | null }> => {
+  if (currentUserId === targetUserId) {
+    throw HttpExeption(400, "You cannot follow yourself");
+  }
+
+  const currentUser = await User.findById(currentUserId);
+  const targetUser = await User.findById(targetUserId);
+
+  if (!currentUser || !targetUser) {
+    throw HttpExeption(404, "User not found");
+  }
+
+  // Check if already following
+  const isFollowing = currentUser.following?.some(
+    (id) => id.toString() === targetUserId
+  );
+
+  if (isFollowing) {
+    throw HttpExeption(400, "Already following this user");
+  }
+
+  // Add to following/followers
+  await User.findByIdAndUpdate(currentUserId, {
+    $addToSet: { following: targetUserId },
+  });
+
+  await User.findByIdAndUpdate(targetUserId, {
+    $addToSet: { followers: currentUserId },
+  });
+
+  return {
+    currentUser: await User.findById(currentUserId).select("username following followers"),
+    targetUser: await User.findById(targetUserId).select("username following followers"),
+  };
+};
+
+export const unfollowUser = async (
+  currentUserId: string,
+  targetUserId: string
+): Promise<{ currentUser: UserDocument | null; targetUser: UserDocument | null }> => {
+  if (currentUserId === targetUserId) {
+    throw HttpExeption(400, "You cannot unfollow yourself");
+  }
+
+  const currentUser = await User.findById(currentUserId);
+  const targetUser = await User.findById(targetUserId);
+
+  if (!currentUser || !targetUser) {
+    throw HttpExeption(404, "User not found");
+  }
+
+  // Check if not following
+  const isFollowing = currentUser.following?.some(
+    (id) => id.toString() === targetUserId
+  );
+
+  if (!isFollowing) {
+    throw HttpExeption(400, "Not following this user");
+  }
+
+  // Remove from following/followers
+  await User.findByIdAndUpdate(currentUserId, {
+    $pull: { following: targetUserId },
+  });
+
+  await User.findByIdAndUpdate(targetUserId, {
+    $pull: { followers: currentUserId },
+  });
+
+  return {
+    currentUser: await User.findById(currentUserId).select("username following followers"),
+    targetUser: await User.findById(targetUserId).select("username following followers"),
+  };
+};
