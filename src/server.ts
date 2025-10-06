@@ -14,6 +14,7 @@ import orderRouter from "./routers/orders.router";
 import postsRouter from "./routers/posts.router";
 import stripeRouter from "./routers/stripe.router";
 import notificationsRouter from "./routers/notifications.router";
+import messagesRouter from "./routers/messages.router";
 
 const { STRIPE_SECRET_KEY, STRIPE_FRONTEND_URL, STRIPE_WEBHOOK_SECRET } = process.env;
 // @ts-ignore
@@ -35,6 +36,7 @@ const startServer = (): void => {
     app.use("/api/posts", postsRouter);
     app.use("/api/payment", stripeRouter);
     app.use("/api/notifications", notificationsRouter);
+    app.use("/api/messages", messagesRouter);
 
 
     // для підключення оплати страп
