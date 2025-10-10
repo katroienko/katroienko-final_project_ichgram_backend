@@ -1,15 +1,21 @@
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY package*.json tsconfig*.json ./
-RUN npm ci
-COPY src ./src
-RUN npm run build
+# Используем официальный Node.js образ
+FROM node:20
 
-FROM node:22-alpine
+# Рабочая директория
 WORKDIR /app
+
+# Копируем package.json и package-lock.json
 COPY package*.json ./
-RUN npm ci --omit=dev
-COPY --from=builder ./app/dist ./dist
-RUN mkdir -p /app/temp
-EXPOSE 3000 5000
-CMD ["node", "dist/index.js"]
+
+# Устанавливаем зависимости
+RUN npm install
+
+# По умолчанию в docker-compose будет монтироваться код с хоста,
+# поэтому COPY . . здесь не нужен (иначе будет перетирать live-код)
+
+# Открываем порты
+EXPOSE 5000
+EXPOSE 5005
+
+# Запускаем приложение (команда переопределена в docker-compose)
+CMD ["npm", "run", "dev"]

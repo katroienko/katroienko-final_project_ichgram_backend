@@ -39,31 +39,7 @@ const startServer = (): void => {
     app.use("/api/messages", messagesRouter);
 
 
-    // для підключення оплати страп
-  //   app.post("/api/payment/payment-session", async (req, res) => {
-  // const { name, price } = req.body;
 
-  // const session = await stripe.checkout.sessions.create({
-    // адреса фронтенда
-//     success_url: `${STRIPE_FRONTEND_URL}/success-payment`,
-//     cancel_url: `${STRIPE_FRONTEND_URL}/cancel-payment`,
-//     line_items: [
-//       {
-//         price_data: {
-//           currency: "eur",
-//           product_data: {
-//             name,
-//           },
-//           unit_amount: price * 100
-//         },
-//         quantity: 1,
-//       },
-//     ],
-//     mode: "payment",
-//   });
-
-//   res.json(session);
-// });
 // страйп когда оплата пришла успешна на етот адрес пришлите мне информацыю что оплата прошла успешно. ето чтоби бек енд знал что оплата прошла
 // будет приходить ответ от страйпа. из запроса который пришол берете подпись и проверить валидно ли 
     app.post("/api/payment/payment-webhook", async(req, res)=> {

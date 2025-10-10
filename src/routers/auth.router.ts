@@ -17,6 +17,7 @@ authRouter.get("/google-login-link", getGoogleLoginLinkController);
 
 // вторая часть регист автор с гугл. код присланний от гугл.
 authRouter.post("/confirm-google-oauth", confirmGoogleOauthController);
+
 // реєстрація з пересиланням лінку на підтвердження емайл
 authRouter.post("/register", registerController);
 
